@@ -85,8 +85,11 @@ BUFFALO_DIR="$MODEL_DIR/models/buffalo_l"
 if [[ -f "$BUFFALO_DIR/w600k_r50.onnx" && -f "$BUFFALO_DIR/det_10g.onnx" ]]; then
   echo "[ok] buffalo_l pack present ($BUFFALO_DIR)"
 else
-  echo "[..] buffalo_l pack missing — downloading via InsightFace (~300MB, one time)…"
-  mkdir -p "$BUFFALO_DIR"
+  echo "[..] buffalo_l pack missing or incomplete — downloading via InsightFace (~300MB, one time)…"
+  # FaceAnalysis checks whether the package directory exists before starting
+  # its automatic download. Do not leave an empty/partial directory behind:
+  # that makes the loader treat the package as present and fail its ONNX scan.
+  rm -rf "$BUFFALO_DIR"
   if python3 -c "import insightface, onnxruntime" 2>/dev/null; then
     if python3 -c "
 from pipeline.face_match import prewarm_local_engine

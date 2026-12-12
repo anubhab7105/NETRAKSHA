@@ -16,12 +16,12 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install system deps (tesseract + OpenCV libs + fonts)
+      - name: Install system deps (tesseract + OpenCV, MediaPipe and ONNX runtime libs + fonts)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             tesseract-ocr tesseract-ocr-eng fonts-dejavu-core \
-            libgl1 libglib2.0-0 libgomp1
+            libgl1 libglib2.0-0 libgomp1 libegl1 libgles2 libopengl0
 
       - name: Install Python deps
         run: |
@@ -31,14 +31,21 @@ jobs:
       - name: Cache vendor models
         uses: actions/cache@v4
         with:
-          path: pipeline/vendor/models
-          key: vendor-models-${{ hashFiles('scripts/setup_vendor.sh') }}
+          path: |
+            pipeline/vendor/models
+            ~/.insightface/models
+          key: vendor-models-${{ hashFiles('scripts/setup_vendor.sh', 'requirements.txt') }}
 
       - name: Provision vendor models
         run: bash scripts/setup_vendor.sh
 
       - name: Check committed model asset
         run: test -f pipeline/vendor/models/face_landmarker.task
+
+      - name: Check InsightFace model pack
+        run: |
+          test -f pipeline/vendor/models/models/buffalo_l/det_10g.onnx
+          test -f pipeline/vendor/models/models/buffalo_l/w600k_r50.onnx
 
       - name: Run backend tests
         run: python -m pytest tests/ -q
