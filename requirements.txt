@@ -32,4 +32,5 @@ pytest-asyncio>=0.21.0
 aiosqlite>=0.19.0
 asyncpg>=0.28.0
 reportlab>=4.0.0
-
+# Used by the PDF report regression test to inspect generated documents.
+pypdf>=5.0.0
