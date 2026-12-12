@@ -42,6 +42,11 @@ jobs:
       - name: Check committed model asset
         run: test -f pipeline/vendor/models/face_landmarker.task
 
+      - name: Check InsightFace model pack
+        run: |
+          test -f pipeline/vendor/models/models/buffalo_l/det_10g.onnx
+          test -f pipeline/vendor/models/models/buffalo_l/w600k_r50.onnx
+
       - name: Run backend tests
         run: python -m pytest tests/ -q
 
